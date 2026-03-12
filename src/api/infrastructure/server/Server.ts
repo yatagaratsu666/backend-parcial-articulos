@@ -3,7 +3,7 @@ import ServerProvider from "../adapter/api/provider/ServerProvider";
 import AbstractRouter from "../../domain/abstracts/AbstractRouter";
 import express from "express";
 import path from "path";
-import cors from "cors"; // <-- AGREGAR
+import cors from "cors";
 
 export default class Server {
   private readonly app: Application;

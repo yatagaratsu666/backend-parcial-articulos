@@ -1,36 +1,69 @@
-import JsonUserProvider from "./UserProvider";
-import { promises as fs } from "fs";
+import sqlite3 from "sqlite3";
+import { open, Database } from "sqlite";
+import SqliteUserProvider from "./UserProvider";
 
-export default class JsonUserDBC {
-  private static instance: JsonUserDBC;
-  private readonly provider: JsonUserProvider;
+export default class SqliteUserDBC {
+
+  private static instance: SqliteUserDBC;
+
+  private readonly provider: SqliteUserProvider;
+  private db!: Database;
 
   private constructor() {
-    this.provider = new JsonUserProvider();
+    this.provider = new SqliteUserProvider();
   }
 
-  static readonly getInstance = (): JsonUserDBC => {
-    JsonUserDBC.instance = this.instance ?? new JsonUserDBC();
-    return JsonUserDBC.instance;
+  static readonly getInstance = async (): Promise<SqliteUserDBC> => {
+
+    if (!SqliteUserDBC.instance) {
+
+      const dbc = new SqliteUserDBC();
+      await dbc.connect();
+
+      SqliteUserDBC.instance = dbc;
+
+    }
+
+    return SqliteUserDBC.instance;
+
   };
 
-  private readonly readJson = async <T>(): Promise<T> => {
-    const path = this.provider.PATH();
-    const fileContent = await fs.readFile(path, "utf-8");
-    return JSON.parse(fileContent) as T;
+  private readonly connect = async () => {
+
+    this.db = await open({
+      filename: this.provider.PATH(),
+      driver: sqlite3.Database
+    });
+
   };
 
   readonly getAllUsers = async () => {
-    return await this.readJson<any[]>();
+
+    const users = await this.db.all(`SELECT * FROM users`);
+    return users;
+
   };
 
   readonly findUserById = async (id: string) => {
-    const users = await this.getAllUsers();
-    return users.find((u) => u.id === id) ?? null;
+
+    const user = await this.db.get(
+      `SELECT * FROM users WHERE id = ?`,
+      [id]
+    );
+
+    return user ?? null;
+
   };
 
   readonly findUserByEmail = async (email: string) => {
-    const users = await this.getAllUsers();
-    return users.find((u) => u.email === email) ?? null;
+
+    const user = await this.db.get(
+      `SELECT * FROM users WHERE email = ?`,
+      [email]
+    );
+
+    return user ?? null;
+
   };
+
 }

@@ -1,8 +1,22 @@
 import ServerFactory from "./api/infrastructure/adapter/api/factory/ServerFactory";
 import GeneralRouterFactory from "./auth/infrastructure/adapter/api/factory/GeneralRouterFactory";
+import ArticleRouterFactory from "./article/infrastructure/adapter/api/factory/ArticleRouterFactory";
+import FavoriteRouterFactory from "./favorite/infrastructure/adapter/api/factory/FavoriteRouterFactory";
 
-const authRouter = GeneralRouterFactory.create();
+async function bootstrap() {
 
-const server = ServerFactory.create([authRouter]);
+  const authRouter = await GeneralRouterFactory.create();
+  const articleRouter = await ArticleRouterFactory.create();
+  const favoriteRouter = await FavoriteRouterFactory.create();
 
-server.start();
+  const server = ServerFactory.create([
+    authRouter,
+    articleRouter,
+    favoriteRouter
+  ]);
+
+  server.start();
+
+}
+
+bootstrap();

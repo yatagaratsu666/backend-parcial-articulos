@@ -1,0 +1,11 @@
+{
+  "SQLITE_ARTICLE": {
+    "PATH": "database/articles.db"
+  },
+  "SQLITE_USERS": {
+    "PATH": "database/articles.db"
+  },
+  "SQLITE_FAVORITES": {
+    "PATH": "database/articles.db"
+  }
+}

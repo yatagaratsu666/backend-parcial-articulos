@@ -1,16 +1,19 @@
-import env_json from "../../../../../env/.dbc.json";
-import EnvJsonInterface from "../../../domain/interfaces/EnvJsonInterface";
+import env_json from "../../../../../env/.dbc.sqlite.json";
+import EnvSqliteInterface from "../../../domain/interfaces/EnvSqliteInterface";
 
-export default class JsonUserProvider {
-  private readonly env: EnvJsonInterface;
+export default class SqliteUserProvider {
+
+  private readonly env: EnvSqliteInterface;
 
   constructor() {
-    this.env = env_json as EnvJsonInterface;
+    this.env = env_json as EnvSqliteInterface;
 
-    if (!this.env || !this.env.JSON_USER || !this.env.JSON_USER.PATH) {
-      throw new Error("❌ Invalid JSON_USER configuration in .dbc.json");
+    if (!this.env || !this.env.SQLITE_USERS || !this.env.SQLITE_USERS.PATH) {
+      throw new Error("❌ Invalid SQLITE_USERS configuration in .dbc.json");
     }
+
   }
 
-  readonly PATH = (): string => this.env.JSON_USER.PATH;
+  readonly PATH = (): string => this.env.SQLITE_USERS.PATH;
+
 }
